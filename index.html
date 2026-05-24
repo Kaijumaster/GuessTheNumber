@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Number Guessing Game</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            margin-top: 50px;
+            background-color: #f4f4f9;
+        }
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        input {
+            width: 80%;
+            padding: 10px;
+            margin: 10px 0;
+            font-size: 16px;
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            background-color: #007BFF;
+            color: white;
+            border: none;
+            border-radius: 4px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        #message {
+            margin-top: 20px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Guessing Game</h1>
+    
+    <!-- Step 1: Set Range -->
+    <div id="setup-section">
+        <p>Set your custom range constraints:</p>
+        <label for="min-range">Minimum (1 to 100):</label>
+        <input type="number" id="min-range" min="1" max="100" value="1">
+        
+        <br><br>
+        
+        <label for="max-range">Maximum (1 to 100,000):</label>
+        <input type="number" id="max-range" min="1" max="100000" value="100">
+        
+        <br><br>
+        <button onclick="startGame()">Start Game</button>
+    </div>
+
+    <!-- Step 2: Guessing Phase -->
+    <div id="game-section" class="hidden">
+        <p id="game-instruction"></p>
+        <input type="number" id="user-guess" placeholder="Enter your guess">
+        <br><br>
+        <button onclick="checkGuess()">Submit Guess</button>
+        <br><br>
+        <button onclick="resetGame()" style="background-color: #6c757d;">Restart</button>
+    </div>
+
+    <!-- Feedback display -->
+    <div id="message"></div>
+</div>
+
+<script>
+    let secretNumber;
+    let minBound;
+    let maxBound;
+
+    function startGame() {
+        // Get user range inputs
+        minBound = parseInt(document.getElementById('min-range').value);
+        maxBound = parseInt(document.getElementById('max-range').value);
+        const messageDisplay = document.getElementById('message');
+
+        // Validate range rules
+        if (isNaN(minBound) || minBound < 1 || minBound > 100) {
+            messageDisplay.textContent = "Error: Minimum must be between 1 and 100.";
+            messageDisplay.style.color = "red";
+            return;
+        }
+        if (isNaN(maxBound) || maxBound < 1 || maxBound > 100000) {
+            messageDisplay.textContent = "Error: Maximum must be between 1 and 100,000.";
+            messageDisplay.style.color = "red";
+            return;
+        }
+        if (minBound >= maxBound) {
+            messageDisplay.textContent = "Error: Minimum must be strictly less than the Maximum.";
+            messageDisplay.style.color = "red";
+            return;
+        }
+
+        // Generate target number
+        secretNumber = Math.floor(Math.random() * (maxBound - minBound + 1)) + minBound;
+        
+        // Update user UI view
+        document.getElementById('game-instruction').textContent = `Guess a number between ${minBound} and ${maxBound}:`;
+        document.getElementById('setup-section').classList.add('hidden');
+        document.getElementById('game-section').classList.remove('hidden');
+        messageDisplay.textContent = "Game started! Make your first guess.";
+        messageDisplay.style.color = "green";
+    }
+
+    function checkGuess() {
+        const guessInput = document.getElementById('user-guess');
+        const userGuess = parseInt(guessInput.value);
+        const messageDisplay = document.getElementById('message');
+
+        if (isNaN(userGuess)) {
+            messageDisplay.textContent = "Please enter a valid number.";
+            messageDisplay.style.color = "orange";
+            return;
+        }
+
+        // Core conditional hints logic
+        if (userGuess < secretNumber) {
+            messageDisplay.textContent = "Higher!";
+            messageDisplay.style.color = "blue";
+        } else if (userGuess > secretNumber) {
+            messageDisplay.textContent = "Lower!";
+            messageDisplay.style.color = "blue";
+        } else {
+            messageDisplay.textContent = `Correct! The secret number was ${secretNumber}!`;
+            messageDisplay.style.color = "green";
+        }
+        
+        // Clear field for next entry
+        guessInput.value = '';
+    }
+
+    function resetGame() {
+        document.getElementById('setup-section').classList.remove('hidden');
+        document.getElementById('game-section').classList.add('hidden');
+        document.getElementById('message').textContent = '';
+        document.getElementById('user-guess').value = '';
+    }
+</script>
+
+</body>
+</html>
